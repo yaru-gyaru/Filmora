@@ -1,0 +1,3 @@
+import {NextResponse} from "next/server";import {z} from "zod";import bcrypt from "bcryptjs";import prisma from "@/lib/db";import {setSession} from "@/lib/auth";
+const schema=z.object({email:z.string().email(),password:z.string().min(1)});
+export async function POST(req:Request){const parsed=schema.safeParse(await req.json());if(!parsed.success)return NextResponse.json({error:"Введите email и пароль"},{status:400});const user=await prisma.user.findUnique({where:{email:parsed.data.email}});if(!user||!await bcrypt.compare(parsed.data.password,user.passwordHash))return NextResponse.json({error:"Неверный email или пароль"},{status:401});await setSession(user.id);return NextResponse.json({id:user.id,name:user.name,email:user.email});}

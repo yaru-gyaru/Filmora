@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  name String
+  passwordHash String
+  createdAt DateTime @default(now())
+  ratings Rating[]
+  favorites Favorite[]
+  preferences Preference?
+}
+model Movie {
+  id String @id @default(cuid())
+  title String @unique
+  year Int
+  genres String[]
+  director String
+  cast String[]
+  runtime Int
+  rating Float
+  votes Int
+  synopsis String
+  poster String
+  ratings Rating[]
+  favorites Favorite[]
+}
+model Rating {
+  id String @id @default(cuid())
+  userId String
+  movieId String
+  value Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  @@unique([userId, movieId])
+}
+model Favorite {
+  id String @id @default(cuid())
+  userId String
+  movieId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  @@unique([userId, movieId])
+}
+model Preference {
+  id String @id @default(cuid())
+  userId String @unique
+  genres String[]
+  actors String[]
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
